@@ -8,6 +8,7 @@ import {
   mdiLayersOutline,
   mdiMagnify,
   mdiShieldKeyOutline,
+  mdiShieldStarOutline,
 } from '@mdi/js'
 import {
   createRoleAction,
@@ -237,9 +238,12 @@ function submit() {
       :key="permission.id"
       border
       rounded
-      class="border-warning d-flex align-center justify-space-between ga-4 px-4 py-3 mb-3"
+      class="d-flex align-center ga-3 px-4 py-3 mb-3"
     >
-      <div>
+      <v-avatar color="primary" variant="tonal" rounded="lg" size="40">
+        <v-icon :icon="mdiShieldStarOutline" size="22" />
+      </v-avatar>
+      <div class="flex-grow-1">
         <div class="text-subtitle-2 font-weight-bold">{{ permission.alias || permission.name }}</div>
         <div class="text-body-2 text-medium-emphasis">
           {{ permission.description ?? roleMessages.scopePermissionDescription }}
