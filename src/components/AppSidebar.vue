@@ -6,6 +6,7 @@ import { usePermissions } from '@/composables/usePermissions'
 import { mainMenu, adminMenu, type MenuItem } from '@/data/menu'
 import { useAuthStore } from '@/stores'
 import PromatyLogo from '@/components/PromatyLogo.vue'
+import { ROUTE } from '@/router/route-names'
 
 const { rail, open, mobile } = useSidebarRail()
 const route = useRoute()
@@ -59,7 +60,15 @@ function selectItem() {
     rail-width="72"
   >
     <div class="d-flex align-center py-4" :class="isRail ? 'justify-center' : 'px-4'">
-      <PromatyLogo :icon-only="isRail" />
+      <RouterLink
+        :to="{ name: ROUTE.HOME }"
+        class="sidebar-logo"
+        aria-label="Ir al inicio"
+        data-testid="sidebar-logo"
+        @click="selectItem"
+      >
+        <PromatyLogo :icon-only="isRail" />
+      </RouterLink>
     </div>
 
     <v-list v-if="isRail" density="compact" nav>
@@ -191,6 +200,14 @@ function selectItem() {
 </template>
 
 <style scoped>
+.sidebar-logo,
+.sidebar-logo:hover,
+.sidebar-logo:focus,
+.sidebar-logo:active {
+  color: inherit;
+  text-decoration: none;
+}
+
 :deep(.v-list-group__items .v-list-item) {
   padding-inline-start: 38px !important;
 }

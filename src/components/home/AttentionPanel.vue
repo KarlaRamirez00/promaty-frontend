@@ -2,23 +2,16 @@
 import { computed, toRef } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  mdiAccountLockOutline,
-  mdiAccountMultipleOutline,
   mdiAlertCircleOutline,
-  mdiBellOutline,
   mdiCalendarClockOutline,
-  mdiCalendarOutline,
   mdiCheckCircleOutline,
+  mdiChevronRight,
   mdiClockOutline,
-  mdiFileDocumentRemoveOutline,
-  mdiFileSign,
 } from '@mdi/js'
 import { useDashboardSummary } from '@/composables/useDashboardSummary'
 import { usePendingRequestsLink } from '@/composables/usePendingRequestsLink'
 import { ROUTE } from '@/router/route-names'
 import AlertComponent from '@/components/common/AlertComponent.vue'
-import IndicatorCard from '@/components/common/IndicatorCard.vue'
-import type { StaffInfoItem } from '@/types/staffInfo'
 
 const props = defineProps<{
   projectId: number | null
@@ -72,7 +65,7 @@ const rows = computed<AttentionRow[]>(() => {
     result.push({
       key: 'expiring',
       icon: mdiCalendarClockOutline,
-      color: 'warning',
+      color: 'error',
       title: 'Contratos por vencer',
       subtitle: data.expiringContractsDays
         ? `En los próximos ${data.expiringContractsDays} días`
@@ -91,106 +84,90 @@ const rows = computed<AttentionRow[]>(() => {
 const hasAnyAttentionIndicator = computed(
   () => summary.value?.pendingRequests != null || summary.value?.expiringContracts != null,
 )
-
-const monthItems = computed<StaffInfoItem[]>(() => {
-  const data = summary.value
-  if (!data) return []
-  const items: StaffInfoItem[] = []
-  const add = (icon: string, label: string, value: number | null) => {
-    if (value !== null) items.push({ icon, label, value: String(value) })
-  }
-  add(mdiFileSign, 'Ingresos este mes', data.hiresThisMonth)
-  add(mdiFileSign, 'Ingresos el próximo mes', data.hiresNextMonth)
-  add(mdiFileDocumentRemoveOutline, 'Finiquitos este mes', data.terminationsThisMonth)
-  add(mdiAccountMultipleOutline, 'Colaboradores activos', data.activeStaff)
-  add(mdiAccountLockOutline, 'Colaboradores bloqueados', data.blockedStaff)
-  return items
-})
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-4 pa-sm-5 h-100" data-testid="attention-panel">
-    <v-skeleton-loader v-if="isPending" type="list-item-two-line, list-item-two-line" />
-    <AlertComponent v-else-if="isError" type="error" message="No se pudo cargar el resumen." />
-    <template v-else>
-      <section v-if="hasAnyAttentionIndicator">
-        <h2 class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold text-primary mb-3">
-          <v-icon :icon="mdiBellOutline" size="22" />
-          Requiere tu atención
-        </h2>
-        <div v-if="rows.length > 0" class="attention__indicators">
-        <IndicatorCard
-          v-for="row in rows"
-          :key="row.key"
-          :icon="row.icon"
-          :color="row.color"
-          :title="row.title"
-          :subtitle="row.subtitle"
-          :count="row.count"
-          class="attention__indicator"
-          role="button"
-          tabindex="0"
-          :data-testid="`attention-${row.key}`"
-          @click="row.go()"
-          @keydown.enter="row.go()"
-          @keydown.space.prevent="row.go()"
-        />
-      </div>
-        <div v-else class="d-flex align-center ga-2 text-body-2 text-medium-emphasis" data-testid="attention-clear">
-          <v-icon :icon="mdiCheckCircleOutline" size="20" color="success" />
-          Todo al día
-        </div>
-      </section>
+  <v-skeleton-loader v-if="isPending" type="list-item-two-line" data-testid="attention-panel" />
+  <AlertComponent v-else-if="isError" type="error" message="No se pudo cargar el resumen." />
+  <section v-else-if="hasAnyAttentionIndicator" data-testid="attention-panel">
+    <h2 class="text-subtitle-1 font-weight-bold mb-2">Requiere tu atención</h2>
 
-      <section v-if="monthItems.length > 0">
-        <v-divider v-if="hasAnyAttentionIndicator" class="my-4" />
-        <h2 class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold text-primary mb-3">
-          <v-icon :icon="mdiCalendarOutline" size="22" />
-          Este mes
-        </h2>
-        <div class="attention__grid">
-          <v-card v-for="item in monthItems" :key="item.label" variant="outlined" class="attention__tile pa-4">
-            <div class="d-flex align-center ga-3">
-              <v-avatar color="primary" variant="tonal" size="44">
-                <v-icon :icon="item.icon" size="24" />
-              </v-avatar>
-              <div class="attention__text">
-                <div class="text-h5 font-weight-bold">{{ item.value }}</div>
-                <div class="text-body-2 text-medium-emphasis">{{ item.label }}</div>
-              </div>
-            </div>
-          </v-card>
+    <div v-if="rows.length > 0" class="attention__grid">
+      <v-card
+        v-for="row in rows"
+        :key="row.key"
+        variant="outlined"
+        rounded="lg"
+        class="attention__card d-flex align-center ga-4 pa-4"
+        role="button"
+        tabindex="0"
+        :data-testid="`attention-${row.key}`"
+        @click="row.go()"
+        @keydown.enter="row.go()"
+        @keydown.space.prevent="row.go()"
+      >
+        <v-avatar :color="row.color" variant="tonal" rounded="lg" size="52">
+          <v-icon :icon="row.icon" size="28" />
+        </v-avatar>
+        <div class="attention__text flex-grow-1">
+          <div class="text-h4 font-weight-bold">{{ row.count }}</div>
+          <div class="text-subtitle-2">{{ row.title }}</div>
+          <div v-if="row.subtitle" class="text-caption text-medium-emphasis">{{ row.subtitle }}</div>
         </div>
-      </section>
-    </template>
-  </v-card>
+        <v-icon :icon="mdiChevronRight" class="text-medium-emphasis" />
+      </v-card>
+    </div>
+
+    <v-card
+      v-else
+      variant="outlined"
+      rounded="lg"
+      class="d-flex align-center ga-3 pa-4"
+      data-testid="attention-clear"
+    >
+      <v-avatar color="success" variant="tonal" rounded="lg" size="44">
+        <v-icon :icon="mdiCheckCircleOutline" size="26" />
+      </v-avatar>
+      <span class="text-subtitle-2">Todo al día</span>
+    </v-card>
+  </section>
 </template>
 
 <style scoped>
-.attention__indicators {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
-}
-
-.attention__indicator {
-  cursor: pointer;
-  user-select: none;
-}
-
 .attention__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
 }
 
-.attention__tile {
-  display: flex;
-  align-items: center;
+.attention__card {
+  cursor: pointer;
+  user-select: none;
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.attention__card:hover,
+.attention__card:focus-visible {
+  border-color: rgb(var(--v-theme-primary));
+  transform: translateY(-2px);
 }
 
 .attention__text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention__card {
+    transition: none;
+  }
+
+  .attention__card:hover,
+  .attention__card:focus-visible {
+    transform: none;
+  }
 }
 </style>

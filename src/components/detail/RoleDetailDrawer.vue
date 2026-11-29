@@ -9,6 +9,7 @@ import {
   mdiLayersOutline,
   mdiMagnify,
   mdiShieldKeyOutline,
+  mdiShieldStarOutline,
 } from '@mdi/js'
 import { useRolePermissions } from '@/composables/useRolePermissions'
 import type { Role, RolePermissionOption } from '@/models'
@@ -150,9 +151,12 @@ const tiles = computed(() => {
           :key="permission.id"
           border
           rounded
-          class="border-warning role-detail-row px-4 py-3 mb-3"
+          class="role-detail-row px-4 py-3 mb-3"
         >
-          <span :class="{ 'text-medium-emphasis': !isSelected(permission) }">
+          <v-avatar color="primary" variant="tonal" rounded="lg" size="40">
+            <v-icon :icon="mdiShieldStarOutline" size="22" />
+          </v-avatar>
+          <span class="flex-grow-1" :class="{ 'text-medium-emphasis': !isSelected(permission) }">
             {{ permission.alias || permission.name }}
           </span>
           <v-icon
@@ -217,7 +221,7 @@ const tiles = computed(() => {
 .role-detail-description__text {
   text-align: justify;
   hyphens: auto;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .role-detail-row {

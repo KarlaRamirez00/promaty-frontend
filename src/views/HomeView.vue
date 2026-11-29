@@ -8,6 +8,7 @@ import { useFillViewport } from '@/composables/useFillViewport'
 import HomeGreetingBanner from '@/components/home/HomeGreetingBanner.vue'
 import BirthdayList from '@/components/home/BirthdayList.vue'
 import AttentionPanel from '@/components/home/AttentionPanel.vue'
+import StaffSummary from '@/components/home/StaffSummary.vue'
 
 const auth = useAuthStore()
 const canSeeBirthdays = computed(() => auth.permissions.includes('staff.read'))
@@ -55,10 +56,14 @@ const showWelcome = computed(
       class="mb-4"
     />
 
-    <div ref="grid" :class="['home-grid', { 'home-grid--with-birthdays': canSeeBirthdays }]">
+    <template v-if="ready">
+      <AttentionPanel :project-id="projectId" class="mb-4" />
+    </template>
+
+    <div ref="grid" class="home-grid">
       <template v-if="ready">
+        <StaffSummary :project-id="projectId" />
         <BirthdayList v-if="canSeeBirthdays" :project-id="projectId" />
-        <AttentionPanel :project-id="projectId" />
       </template>
       <v-skeleton-loader v-else type="card" />
     </div>
@@ -67,15 +72,11 @@ const showWelcome = computed(
 
 <style scoped>
 .home-grid {
+  /* Alto común de las cabeceras para que la primera línea divisoria de las tarjetas coincida. */
+  --home-card-header: 112px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
-}
-
-@media (min-width: 960px) {
-  .home-grid--with-birthdays {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  }
 }
 
 .home-greeting-name {

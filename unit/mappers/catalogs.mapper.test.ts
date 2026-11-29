@@ -25,7 +25,7 @@ describe.each(CATALOGS)('mapper de $name', ({ list, detail, payload }) => {
   const raw = { id: 1, name: 'Nombre', description: 'Desc', subModule: 'contract', active: true, ...STAMPS }
 
   it('lista: formatea la fecha y arma el chip de estado', () => {
-    const [active, inactive] = (list as (items: unknown[]) => Record<string, unknown>[])([
+    const [active, inactive] = (list as unknown as (items: unknown[]) => Record<string, unknown>[])([
       raw,
       { ...raw, id: 2, active: false },
     ])
@@ -34,7 +34,7 @@ describe.each(CATALOGS)('mapper de $name', ({ list, detail, payload }) => {
   })
 
   it('detalle: formatea fechas con hora y conserva la auditoría', () => {
-    const result = (detail as (raw: unknown) => Record<string, unknown>)(raw)
+    const result = (detail as unknown as (raw: unknown) => Record<string, unknown>)(raw)
     expect(result).toMatchObject({
       id: 1,
       name: 'Nombre',
@@ -47,7 +47,7 @@ describe.each(CATALOGS)('mapper de $name', ({ list, detail, payload }) => {
   })
 
   it('payload: recorta espacios', () => {
-    const result = (payload as (form: unknown) => Record<string, unknown>)({
+    const result = (payload as unknown as (form: unknown) => Record<string, unknown>)({
       name: '  Nombre  ',
       description: '  Desc ',
       subModule: 'contract',
