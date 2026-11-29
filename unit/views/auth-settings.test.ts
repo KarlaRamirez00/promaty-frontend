@@ -158,6 +158,12 @@ describe('Acceso y navegación', () => {
     expect(text()).toMatch(/acceso/i)
   })
 
+  it('el logo del menú lateral lleva al inicio', async () => {
+    app = await mountApp('/settings')
+    await click($('[data-testid="sidebar-logo"]'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/'))
+  })
+
   it('una ruta desconocida vuelve al inicio', async () => {
     app = await mountApp('/no-existe')
     expect(router.currentRoute.value.path).toBe('/')

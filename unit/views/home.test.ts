@@ -30,7 +30,7 @@ describe('Home: dashboard completo', () => {
     expect(text()).toContain('Buenas tardes, Ana Pérez')
     expect(text()).toContain('Cumpleaños del mes')
     expect(text()).toContain('Requiere tu atención')
-    expect(text()).toContain('Este mes')
+    expect(text()).toContain('Personal')
     expect(text()).not.toContain('Te damos la bienvenida a Promaty')
   })
 
@@ -45,11 +45,35 @@ describe('Home: dashboard completo', () => {
     expect(attention('expiring')?.textContent).toContain('3')
   })
 
-  it('muestra las cifras de "Este mes"', async () => {
+  it('muestra las cifras de "Personal"', async () => {
     app = await mountApp('/')
     for (const label of ['Ingresos este mes', 'Ingresos el próximo mes', 'Finiquitos este mes', 'Colaboradores activos', 'Colaboradores bloqueados']) {
       expect(text()).toContain(label)
     }
+  })
+
+  it.each([
+    [0, 'Colaboradores activos'],
+    [1, 'Colaborador activo'],
+    [2, 'Colaboradores activos'],
+  ])('con %i en activos escribe "%s"', async (activeStaff, label) => {
+    const backend = installBackend()
+    backend.on('GET', SUMMARY, singleOf(fx.dashboardSummary({ activeStaff })))
+    app = await mountApp('/', { backend })
+    expect($('[data-testid="staff-summary"]')?.textContent).toContain(label)
+  })
+
+  it('atenúa los contadores de personal en cero', async () => {
+    const backend = installBackend()
+    backend.on('GET', SUMMARY, singleOf(fx.dashboardSummary({ activeStaff: 0, blockedStaff: 0 })))
+    app = await mountApp('/', { backend })
+    expect($('[data-testid="staff-summary"] .text-h2')?.classList).toContain('text-medium-emphasis')
+    expect($('[data-testid="staff-summary"] .text-h6')?.classList).toContain('text-medium-emphasis')
+  })
+
+  it('muestra las iniciales de quienes están de cumpleaños', async () => {
+    app = await mountApp('/')
+    expect($('[data-testid="birthday-item"] .v-avatar')?.textContent?.trim()).toBe('VR')
   })
 
   it('"Por aprobar" lleva a Solicitudes filtrada por ese estado y por el centro de costo', async () => {
