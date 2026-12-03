@@ -6,7 +6,7 @@ import { screenshot } from '../helpers/evidence';
 
 test('Solicitar el contrato del colaborador', async ({ page }) => {
   const staff = requireState('staff', 'Ejecuta primero: npm run demo:colaborador');
-  await login(page);
+  await login(page, '/contracts/new');
   await requestContract(page, staff);
   await screenshot(page, 'demo-02-contrato-solicitado');
 });

@@ -1,39 +1,54 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Request } from '@playwright/test';
 import { buildDemoStaff, rutPattern, type DemoStaff } from './demo-data';
-import { pickDate, selectOption, typeInto } from './vuetify';
+import { exactText, pickDate, pickRandomDate, selectOption, typeInto } from './vuetify';
 
 const FORM_REDIRECT_TIMEOUT_MS = 20_000;
 const CONTRACT_ATTACHMENT_COUNT = 5;
+const BIRTH_YEARS = { from: 1970, to: 2008 };
 const SAMPLE_DOCUMENT = {
   name: 'documento-demo.pdf',
   mimeType: 'application/pdf',
   buffer: Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n'),
 };
 
-/** Crea un colaborador con RUT nuevo desde el formulario y vuelve a la lista. */
+// El aviso de la app es genérico: se registra qué pasó con la petición para explicar un fallo.
+function traceSave(page: Page, path: string): string[] {
+  const trace: string[] = [];
+  const isSave = (request: Request) => request.method() === 'POST' && new URL(request.url()).pathname.endsWith(path);
+  page.on('request', (request) => {
+    if (isSave(request)) trace.push(`Enviada a ${request.url()}`);
+  });
+  page.on('requestfailed', (request) => {
+    if (isSave(request)) trace.push(`Falló en la red: ${request.failure()?.errorText}`);
+  });
+  page.on('response', async (response) => {
+    if (isSave(response.request())) trace.push(`Respuesta ${response.status()}: ${await response.text()}`);
+  });
+  return trace;
+}
+
+/** Con el formulario ya abierto, crea un colaborador con RUT nuevo y vuelve a la lista. */
 export async function createStaff(page: Page): Promise<DemoStaff> {
   const staff = buildDemoStaff();
 
-  await page.goto('/staff');
-  await page.getByTestId('list-new').click();
   await expect(page.getByRole('heading', { name: 'Nuevo colaborador' })).toBeVisible();
 
   await typeInto(page, 'staff-rut', staff.rut);
   await typeInto(page, 'staff-first-name', staff.firstName);
   await typeInto(page, 'staff-paternal-last-name', staff.paternalLastName);
   await typeInto(page, 'staff-maternal-last-name', staff.maternalLastName);
-  await pickDate(page, 'staff-birth-date');
+  await pickRandomDate(page, 'staff-birth-date', BIRTH_YEARS.from, BIRTH_YEARS.to);
   await typeInto(page, 'staff-email', staff.email);
   await typeInto(page, 'staff-phone', staff.phone);
-  await selectOption(page, 'staff-registered-sex');
+  await selectOption(page, 'staff-registered-sex', staff.registeredSex);
   await selectOption(page, 'staff-marital-status');
   await selectOption(page, 'staff-nationality');
   await selectOption(page, 'staff-education-level');
 
-  await typeInto(page, 'staff-address', 'Avenida Providencia 1234');
-  await selectOption(page, 'staff-region');
-  await selectOption(page, 'staff-provincia');
-  await selectOption(page, 'staff-comuna');
+  await typeInto(page, 'staff-address', staff.address);
+  await selectOption(page, 'staff-region', exactText(staff.region));
+  await selectOption(page, 'staff-provincia', exactText(staff.province));
+  await selectOption(page, 'staff-comuna', exactText(staff.commune));
 
   await typeInto(page, 'staff-emergency-name', 'Contacto Emergencia');
   await typeInto(page, 'staff-emergency-phone', '987654321');
@@ -47,15 +62,18 @@ export async function createStaff(page: Page): Promise<DemoStaff> {
   await selectOption(page, 'staff-account-type', 'Cuenta corriente');
   await typeInto(page, 'staff-account-number', '12345678');
 
+  const trace = traceSave(page, '/staff');
   await page.getByTestId('staff-submit').click();
-  await expect(page).toHaveURL(/\/staff$/, { timeout: FORM_REDIRECT_TIMEOUT_MS });
+  await expect(page)
+    .toHaveURL(/\/staff$/, { timeout: FORM_REDIRECT_TIMEOUT_MS })
+    .catch((error: unknown) => {
+      throw new Error(`No se guardó el colaborador. ${trace.join(' | ') || 'La petición no se envió.'}`, { cause: error });
+    });
   return staff;
 }
 
-/** Envía la solicitud de un contrato indefinido para el colaborador. */
+/** Con el formulario ya abierto, envía la solicitud de un contrato indefinido para el colaborador. */
 export async function requestContract(page: Page, staff: DemoStaff): Promise<void> {
-  await page.goto('/contracts');
-  await page.getByTestId('list-new').click();
   await expect(page.getByRole('heading', { name: 'Nuevo contrato' })).toBeVisible();
 
   await selectOption(page, 'contract-staff', rutPattern(staff.rut), staff.firstName);

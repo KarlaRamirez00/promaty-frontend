@@ -14,6 +14,7 @@
     "test:coverage": "vitest run --coverage",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report",
+    "video:acceso": "playwright test --config=playwright.demo.config.ts c1-access",
     "demo:colaborador": "playwright test --config=playwright.demo.config.ts 01-staff",
     "demo:contrato": "playwright test --config=playwright.demo.config.ts 02-contract-request",
     "demo:anexo": "playwright test --config=playwright.demo.config.ts 03-annex-request",
