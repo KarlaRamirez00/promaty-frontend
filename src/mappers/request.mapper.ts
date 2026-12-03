@@ -16,7 +16,7 @@ import type {
 import { requestStatusColor } from '@/models'
 
 const APPROVAL_LEVEL_LABELS: Record<string, string> = {
-  PROJECT_MANAGER: 'Gerente de obra',
+  PROJECT_MANAGER: 'Jefe de obra',
   HR: 'RRHH',
 }
 

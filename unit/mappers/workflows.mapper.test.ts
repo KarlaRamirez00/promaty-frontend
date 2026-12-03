@@ -268,7 +268,7 @@ describe('request mapper', () => {
       ],
     } as never)
     expect(detail.approvals.map((a) => [a.levelLabel, a.approved])).toEqual([
-      ['Gerente de obra', true],
+      ['Jefe de obra', true],
       ['OTHER', false],
       ['RRHH', true],
     ])
