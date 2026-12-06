@@ -30,6 +30,7 @@ dist-ssr
 
 # Playwright
 test-results/
+videos-demo/
 playwright-report/
 tests/.demo-state.json
 

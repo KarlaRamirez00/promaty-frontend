@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { applyPresentationZoom, collapseSidebar } from './presentation';
 import { typeInto } from './vuetify';
 
 export interface Account {
@@ -28,13 +29,16 @@ export async function login(
   page: Page,
   destination = '/',
   account: Account = requireAccount('PLAYWRIGHT'),
+  { remember = false }: { remember?: boolean } = {},
 ): Promise<void> {
-
   // La demo se presenta en modo oscuro: la preferencia debe existir antes de que cargue la app.
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  await applyPresentationZoom(page);
   await page.goto(`/login?redirect=${encodeURIComponent(destination)}`);
   await typeInto(page, 'login-email', account.user);
   await typeInto(page, 'login-password', account.password);
+  if (remember) await page.getByTestId('login-remember').locator('input').check();
   await page.getByTestId('login-submit').click();
   await expect(page).toHaveURL((url) => url.pathname !== '/login', { timeout: 30_000 });
+  await collapseSidebar(page);
 }

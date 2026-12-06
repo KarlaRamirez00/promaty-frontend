@@ -8,6 +8,8 @@ let app: MountedApp | null = null
 afterEach(() => {
   app?.unmount()
   app = null
+  vi.unstubAllEnvs()
+  vi.stubEnv('VITE_API_URL', 'http://api.test')
 })
 
 const loginOk = () => singleOf({ token: makeToken() })
@@ -20,12 +22,21 @@ async function fillLogin(email = 'ana@promaty.cl', password = 'Secreta.1') {
 const submit = () => click($('[data-testid="login-submit"]'))
 
 describe('Inicio de sesión', () => {
-  it('muestra el formulario y los datos de prueba en desarrollo', async () => {
+  it('muestra el formulario sin atajo si no hay credenciales de desarrollo', async () => {
     app = await mountApp('/login', { authenticated: false })
     expect(text()).toContain('Iniciar sesión')
-    expect(text()).toContain('test@promaty.cl')
+    expect($('.dev-credentials')).toBeNull()
+  })
+
+  it('con credenciales de desarrollo definidas, el atajo completa el formulario', async () => {
+    vi.stubEnv('VITE_DEV_LOGIN_EMAIL', 'dev@promaty.test')
+    vi.stubEnv('VITE_DEV_LOGIN_PASSWORD', 'Clave.Dev1')
+    app = await mountApp('/login', { authenticated: false })
+    expect(text()).toContain('dev@promaty.test')
+    expect(text()).not.toContain('Clave.Dev1')
     await click($('.dev-credentials'))
-    expect(inputByLabel('Correo').value).toBe('test@promaty.cl')
+    expect(inputByLabel('Correo').value).toBe('dev@promaty.test')
+    expect(inputByLabel('Contraseña').value).toBe('Clave.Dev1')
   })
 
   it('no envía con campos vacíos', async () => {

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { mdiEye, mdiEyeOff } from '@mdi/js'
 import { useAuthStore, usePasswordFlowStore } from '@/stores'
+import { useDevLogin } from '@/composables/useDevLogin'
 import { ApiRequestError } from '@/lib/http'
 import { ROUTE } from '@/router/route-names'
 import { safeRedirect } from '@/utils'
@@ -59,12 +60,12 @@ onBeforeUnmount(stopLockTimer)
 
 const required = (label: string) => (value: string) => !!value || `Ingresa ${label}.`
 
-const isDev = import.meta.env.DEV
-const devCredentials = { email: 'test@promaty.cl', password: 'Test.2026' }
+const devLogin = useDevLogin()
 
-function fillDevCredentials() {
-  email.value = devCredentials.email
-  password.value = devCredentials.password
+function fillDevLogin() {
+  if (!devLogin) return
+  email.value = devLogin.email
+  password.value = devLogin.password
 }
 
 async function handleLoginError(error: unknown) {
@@ -191,13 +192,13 @@ async function submit() {
     </v-form>
 
     <v-sheet
-      v-if="isDev"
+      v-if="devLogin"
       border
       rounded
       class="dev-credentials mt-4 pa-3 text-center text-caption text-medium-emphasis"
-      @click="fillDevCredentials"
+      @click="fillDevLogin"
     >
-      <strong>Admin →</strong> correo: <code>{{ devCredentials.email }}</code>
+      <strong>Admin →</strong> correo: <code>{{ devLogin.email }}</code>
       · clave: <code>••••••••</code>
     </v-sheet>
   </AuthCard>

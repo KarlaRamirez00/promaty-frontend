@@ -44,7 +44,7 @@ export async function selectOption(
 
 /** Coincide solo con la opción completa: "Chillán" no debe elegir "Chillán Viejo". */
 export function exactText(text: string): RegExp {
-  const literal = text.replaceAll('.', String.raw`\.`);
+  const literal = text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
   return new RegExp(String.raw`^\s*${literal}\s*$`);
 }
 
