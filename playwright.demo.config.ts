@@ -1,10 +1,8 @@
 import { defineConfig } from '@playwright/test';
 import 'dotenv/config';
+import { VIDEO_SIZE } from './tests/helpers/presentation';
 
 const SLOW_MO_MS = Number(process.env.DEMO_SLOW_MO ?? 400);
-// Tamaño de la página con Chrome maximizado en una pantalla de 1920×1080 al 150 %. El video debe
-// coincidir con él o la grabación queda con franjas grises; en otra pantalla se ajusta aquí.
-const VIDEO_SIZE = { width: 1280, height: 586 };
 
 export default defineConfig({
   testDir: './tests/demo',
@@ -22,7 +20,10 @@ export default defineConfig({
     viewport: null,
     locale: 'es-CL',
     video: { mode: 'on', size: VIDEO_SIZE },
+    // Sin límite, un elemento que cambia mientras se hace clic deja la demo colgada sin avisar.
+    actionTimeout: 30_000,
     screenshot: 'only-on-failure',
-    launchOptions: { slowMo: SLOW_MO_MS, args: ['--start-maximized'] },
+    // El traductor de Chrome ofrece traducir la página y tapa la vista mientras se presenta.
+    launchOptions: { slowMo: SLOW_MO_MS, args: ['--start-maximized', '--disable-features=Translate,TranslateUI'] },
   },
 });
