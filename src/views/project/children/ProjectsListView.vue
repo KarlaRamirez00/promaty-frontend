@@ -215,7 +215,7 @@ function openEditForm(item: { id: number }) {
 
   <ListControls
     v-model:search="searchInput"
-    search-placeholder="Buscar por nombre"
+    search-placeholder="Buscar por CC o nombre"
     new-label="Nuevo"
     :show-export="false"
     :show-new="canCreate"
