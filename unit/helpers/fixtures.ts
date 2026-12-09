@@ -13,7 +13,7 @@ export const named = (id: number, name = `Opción ${id}`) => ({ id, name, code: 
 const status = (code: string, name: string, id = 1) => ({ id, code, name })
 
 export const STATUSES = {
-  request: [status('PENDING_APPROVAL', 'Pendiente de aprobación', 1), status('PENDING_VALIDATION', 'Pendiente de validación', 2), status('APPROVED', 'Aprobada', 3)],
+  request: [status('PENDING_APPROVAL', 'Pendiente de aprobación', 1), status('PENDING_VALIDATION', 'Pendiente de validación', 2), status('APPROVED', 'Aprobada', 3), status('REJECTED', 'Rechazada', 4)],
   contract: [status('PENDING_APPROVAL', 'Pendiente de aprobación', 1), status('ACTIVE', 'Vigente', 2), status('EXPIRED', 'Vencido', 3)],
   staff: [status('ACTIVE', 'Activo', 1), status('BLOCKED', 'Bloqueado', 2)],
   project: [status('IN_PROGRESS', 'En curso', 1), status('FINISHED', 'Finalizado', 2)],
@@ -309,6 +309,7 @@ export const dashboardSummary = (overrides: object = {}) => ({
     toApprove: { contract: 1, termination: 1, annex: 0 },
     toValidate: { contract: 1, termination: 0, annex: 1 },
   },
+  rejectedRequests: { contract: 0, termination: 0, annex: 0 },
   activeStaff: 6,
   blockedStaff: 1,
   expiringContracts: 3,
@@ -322,6 +323,7 @@ export const dashboardSummary = (overrides: object = {}) => ({
 // Resumen de un usuario sin ningún permiso de lectura: backend entrega todo en null.
 export const EMPTY_DASHBOARD_SUMMARY = dashboardSummary({
   pendingRequests: null,
+  rejectedRequests: null,
   activeStaff: null,
   blockedStaff: null,
   expiringContracts: null,

@@ -22,7 +22,10 @@ const { data: summary, isPending, isError } = useDashboardSummary(projectId, rea
 
 // Las cifras de "Este mes" solas no justifican un dashboard: hace falta algo accionable o cumpleaños.
 const hasAttentionIndicator = computed(
-  () => summary.value?.pendingRequests != null || summary.value?.expiringContracts != null,
+  () =>
+    summary.value?.pendingRequests != null ||
+    summary.value?.rejectedRequests != null ||
+    summary.value?.expiringContracts != null,
 )
 
 // Si el resumen falla no se vuelve a la bienvenida: el usuario debe ver el aviso y poder reintentar.

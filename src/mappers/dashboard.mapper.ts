@@ -22,6 +22,7 @@ export function mapperDashboardSummary(raw: DashboardSummaryRaw): DashboardSumma
           toValidate: sumByType(pending.toValidate),
         }
       : null,
+    rejectedRequests: sumByType(raw.rejectedRequests),
     activeStaff: raw.activeStaff,
     blockedStaff: raw.blockedStaff,
     expiringContracts: raw.expiringContracts,

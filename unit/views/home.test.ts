@@ -139,6 +139,30 @@ describe('Home: dashboard completo', () => {
     expect(attention('expiring')).toBeNull()
   })
 
+  it('con rechazadas propias muestra la tarjeta en lugar de "Todo al día"', async () => {
+    const backend = installBackend()
+    backend.on('GET', SUMMARY, singleOf(fx.dashboardSummary({
+      pendingRequests: null,
+      rejectedRequests: { contract: 1, termination: 1, annex: null },
+      expiringContracts: 0,
+    })))
+    app = await mountApp('/', { backend })
+    expect(attention('rejected')?.textContent).toContain('Rechazadas')
+    expect(attention('rejected')?.textContent).toContain('2')
+    expect($('[data-testid="attention-clear"]')).toBeNull()
+  })
+
+  it('"Rechazadas" lleva a Solicitudes filtrada por estado, solicitante y centro de costo', async () => {
+    const backend = installBackend()
+    backend.on('GET', SUMMARY, singleOf(fx.dashboardSummary({
+      rejectedRequests: { contract: 1, termination: 0, annex: 0 },
+    })))
+    app = await mountApp('/', { backend })
+    await click(attention('rejected'))
+    await waitForPath('/requests')
+    expect(router.currentRoute.value.query).toMatchObject({ projectId: '1', statusId: '4', requesterUserId: '1' })
+  })
+
   it('oculta la fila de un indicador sin permiso y conserva la otra', async () => {
     const backend = installBackend()
     backend.on('GET', SUMMARY, singleOf(fx.dashboardSummary({ pendingRequests: null })))

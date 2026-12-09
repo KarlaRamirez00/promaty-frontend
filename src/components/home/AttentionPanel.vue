@@ -7,7 +7,9 @@ import {
   mdiCheckCircleOutline,
   mdiChevronRight,
   mdiClockOutline,
+  mdiCloseCircleOutline,
 } from '@mdi/js'
+import { useAuthStore } from '@/stores'
 import { useDashboardSummary } from '@/composables/useDashboardSummary'
 import { usePendingRequestsLink } from '@/composables/usePendingRequestsLink'
 import { ROUTE } from '@/router/route-names'
@@ -18,6 +20,7 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
+const auth = useAuthStore()
 const { data: summary, isPending, isError } = useDashboardSummary(toRef(props, 'projectId'))
 
 // Con un centro de costo elegido, las listas destino llegan ya filtradas por él.
@@ -61,6 +64,16 @@ const rows = computed<AttentionRow[]>(() => {
       go: () => goToRequests('PENDING_VALIDATION'),
     })
   }
+  if (data.rejectedRequests) {
+    result.push({
+      key: 'rejected',
+      icon: mdiCloseCircleOutline,
+      color: 'error',
+      title: 'Rechazadas',
+      count: data.rejectedRequests,
+      go: () => goToRequests('REJECTED', auth.userId),
+    })
+  }
   if (data.expiringContracts !== null && data.expiringContracts > 0) {
     result.push({
       key: 'expiring',
@@ -82,7 +95,10 @@ const rows = computed<AttentionRow[]>(() => {
 })
 
 const hasAnyAttentionIndicator = computed(
-  () => summary.value?.pendingRequests != null || summary.value?.expiringContracts != null,
+  () =>
+    summary.value?.pendingRequests != null ||
+    summary.value?.rejectedRequests != null ||
+    summary.value?.expiringContracts != null,
 )
 </script>
 

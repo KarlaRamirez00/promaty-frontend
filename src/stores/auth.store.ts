@@ -30,6 +30,8 @@ export const useAuthStore = defineStore('auth', () => {
   // Los tokens emitidos antes del claim no lo traen: sin él se trata como rol normal.
   const isSystemRole = computed(() => claims.value?.isSystemRole === true)
   const userName = computed(() => claims.value?.name ?? null)
+  // Solo para consultas al backend: nunca se muestra en pantalla.
+  const userId = computed(() => (claims.value?.sub ? Number(claims.value.sub) : null))
   const permissions = computed<string[]>(() => claims.value?.permissions ?? [])
   const allowedAllProjects = computed(() => claims.value?.allowedAllProjects ?? false)
   const projectIds = computed<number[]>(() => claims.value?.projectIds ?? [])
@@ -58,6 +60,7 @@ export const useAuthStore = defineStore('auth', () => {
     role,
     isSystemRole,
     userName,
+    userId,
     permissions,
     allowedAllProjects,
     projectIds,

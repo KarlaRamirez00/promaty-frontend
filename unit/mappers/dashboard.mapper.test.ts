@@ -29,6 +29,13 @@ describe('mapperDashboardSummary', () => {
     expect(summary.pendingRequests).toMatchObject({ total: 1, toApprove: null, toValidate: null })
   })
 
+  it('suma las rechazadas propias, contando como cero un tipo sin permiso', () => {
+    const summary = mapperDashboardSummary(
+      fx.dashboardSummary({ rejectedRequests: { contract: 2, termination: 1, annex: null } }),
+    )
+    expect(summary.rejectedRequests).toBe(3)
+  })
+
   it('mantiene en null los indicadores sin permiso', () => {
     const summary = mapperDashboardSummary(fx.EMPTY_DASHBOARD_SUMMARY)
     expect(Object.values(summary).every((value) => value === null)).toBe(true)

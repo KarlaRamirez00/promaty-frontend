@@ -11,6 +11,7 @@ export interface PendingRequests {
 // Un indicador en null significa que el usuario no puede verlo y la tarjeta se oculta.
 export interface DashboardSummary {
   pendingRequests: PendingRequests | null
+  rejectedRequests: number | null
   activeStaff: number | null
   blockedStaff: number | null
   expiringContracts: number | null

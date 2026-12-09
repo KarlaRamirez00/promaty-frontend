@@ -14,6 +14,8 @@ export interface PendingRequestsRaw extends PendingByTypeRaw {
 // Cada indicador llega null cuando el usuario no tiene el permiso de lectura de su dato.
 export interface DashboardSummaryRaw {
   pendingRequests: PendingRequestsRaw | null
+  // Solicitudes rechazadas que creó el propio usuario.
+  rejectedRequests: PendingByTypeRaw | null
   activeStaff: number | null
   blockedStaff: number | null
   expiringContracts: number | null
